@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AI Study Helper</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{
+    margin:0;
+    font-family:Arial;
+    background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+    color:white;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:20px;
+}
+
+h1{
+    margin-top:10px;
+}
+
+textarea{
+    width:90%;
+    max-width:700px;
+    height:160px;
+    border-radius:12px;
+    padding:15px;
+    border:none;
+    outline:none;
+    font-size:15px;
+}
+
+.buttons{
+    margin-top:15px;
+}
+
+button{
+    padding:12px 18px;
+    margin:6px;
+    border:none;
+    border-radius:25px;
+    background:#00c6ff;
+    color:white;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+button:hover{
+    transform:scale(1.1);
+}
+
+.output{
+    margin-top:20px;
+    width:90%;
+    max-width:700px;
+    background:rgba(255,255,255,0.08);
+    padding:15px;
+    border-radius:12px;
+    min-height:120px;
+    white-space:pre-wrap;
+    backdrop-filter: blur(10px);
+}
+
+/* small glow effect */
+button:active{
+    transform:scale(0.95);
+}
+</style>
+</head>
+
+<body>
+
+<h1>🤖 AI Study Helper</h1>
+
+<textarea id="input" placeholder="Apne notes yahan likho..."></textarea>
+
+<div class="buttons">
+    <button onclick="summarize()">Summarize</button>
+    <button onclick="questions()">Questions</button>
+    <button onclick="keywords()">Keywords</button>
+    <button onclick="plan()">Study Plan</button>
+</div>
+
+<div class="output" id="output">Yahan result dikhega...</div>
+
+<script>
+
+// 🧠 SMART FRONTEND LOGIC (NO AI, BUT INTELLIGENT)
+
+function summarize(){
+    let text = document.getElementById("input").value.trim();
+
+    if(!text){
+        return show("⚠ Please enter text first!");
+    }
+
+    let sentences = text.split(".");
+    let summary = sentences.slice(0,2).join(".") + ".";
+
+    show("📘 SUMMARY:\n\n" + summary);
+}
+
+function questions(){
+    let text = document.getElementById("input").value.trim();
+
+    if(!text){
+        return show("⚠ Please enter text first!");
+    }
+
+    let words = text.split(" ");
+
+    show(
+`❓ QUESTIONS:
+
+1. What is the main topic?
+2. Explain "${words[0]}" in detail.
+3. Why is this important?
+4. Write short notes on the topic.`
+    );
+}
+
+function keywords(){
+    let text = document.getElementById("input").value.trim();
+
+    if(!text){
+        return show("⚠ Please enter text first!");
+    }
+
+    let words = text.split(" ").slice(0,6).join(", ");
+
+    show("🔑 KEYWORDS:\n\n" + words);
+}
+
+function plan(){
+    show(
+`📅 STUDY PLAN:
+
+Day 1 → Read topic
+Day 2 → Make notes
+Day 3 → Revise
+Day 4 → Practice questions
+Day 5 → Test yourself
+
+🔥 Tip: Daily 1 hour study = strong memory`
+    );
+}
+
+function show(text){
+    document.getElementById("output").innerText = text;
+}
+
+</script>
+
+</body>
+</html>
