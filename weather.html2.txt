@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Weather AI Ultra</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif;}
+
+body{
+    height:100vh;
+    background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+    color:white;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+}
+
+/* Navbar */
+nav{
+    margin-top:20px;
+    font-size:28px;
+    font-weight:bold;
+}
+
+/* Container */
+.container{
+    text-align:center;
+    margin-top:40px;
+}
+
+/* Input */
+input{
+    padding:14px;
+    width:240px;
+    border-radius:30px;
+    border:none;
+    outline:none;
+}
+
+button{
+    padding:14px 20px;
+    border-radius:30px;
+    border:none;
+    background:#00c6ff;
+    color:white;
+    cursor:pointer;
+    margin-left:10px;
+    transition:0.3s;
+}
+
+button:hover{transform:scale(1.1);}
+
+/* Cards */
+.card{
+    margin-top:25px;
+    width:320px;
+    padding:20px;
+    border-radius:20px;
+    background:rgba(255,255,255,0.1);
+    backdrop-filter:blur(15px);
+    box-shadow:0 15px 30px rgba(0,0,0,0.4);
+    animation:fade 0.5s ease;
+}
+
+@keyframes fade{
+    from{opacity:0;transform:translateY(20px);}
+    to{opacity:1;transform:translateY(0);}
+}
+
+/* Forecast */
+.forecast{
+    display:flex;
+    gap:10px;
+    margin-top:20px;
+    justify-content:center;
+}
+
+.forecast div{
+    background:rgba(255,255,255,0.1);
+    padding:10px;
+    border-radius:15px;
+    width:90px;
+}
+
+/* Loader */
+.loader{
+    display:none;
+    margin-top:15px;
+}
+
+/* Button group */
+.btns{
+    margin-top:15px;
+}
+</style>
+</head>
+
+<body>
+
+<nav>🌦 Weather AI Ultra</nav>
+
+<div class="container">
+    <h2>Global Weather System</h2>
+
+    <input type="text" id="city" placeholder="Enter city">
+    <div class="btns">
+        <button onclick="getWeather()">Search</button>
+        <button onclick="getLocation()">📍 Auto</button>
+    </div>
+
+    <div class="loader" id="loader">⏳ Loading...</div>
+
+    <!-- Current -->
+    <div class="card" id="current" style="display:none;">
+        <h3 id="location"></h3>
+        <p id="temp"></p>
+        <p id="condition"></p>
+        <img id="icon">
+    </div>
+
+    <!-- Forecast -->
+    <div class="forecast" id="forecast"></div>
+
+</div>
+
+<script>
+const API_KEY="YOUR API_KEY";
+
+// ENTER key
+document.getElementById("city").addEventListener("keypress",e=>{
+    if(e.key==="Enter") getWeather();
+});
+
+// WEATHER FUNCTION
+async function getWeather(cityInput){
+    const city = cityInput || document.getElementById("city").value;
+
+    if(!city){
+        alert("Enter city");
+        return;
+    }
+
+    document.getElementById("loader").style.display="block";
+    document.getElementById("forecast").innerHTML="";
+
+    try{
+        let res=await fetch(`https://api.weatherapi.com/v1/forecast.json?key=${API_KEY}&q=${city}&days=3`);
+        let data=await res.json();
+
+        if(data.error){
+            alert("City not found ❌");
+            document.getElementById("loader").style.display="none";
+            return;
+        }
+
+        document.getElementById("loader").style.display="none";
+
+        // current
+        document.getElementById("current").style.display="block";
+        document.getElementById("location").innerText=data.location.name+", "+data.location.country;
+        document.getElementById("temp").innerText="🌡 "+data.current.temp_c+"°C";
+        document.getElementById("condition").innerText=data.current.condition.text;
+        document.getElementById("icon").src="https:"+data.current.condition.icon;
+
+        // forecast
+        let forecastHTML="";
+        data.forecast.forecastday.forEach(day=>{
+            forecastHTML+=`
+            <div>
+                <p>${day.date}</p>
+                <img src="https:${day.day.condition.icon}">
+                <p>${day.day.avgtemp_c}°C</p>
+            </div>`;
+        });
+
+        document.getElementById("forecast").innerHTML=forecastHTML;
+
+    }catch(e){
+        alert("Error ⚠️");
+        document.getElementById("loader").style.display="none";
+        console.log(e);
+    }
+}
+
+// AUTO LOCATION
+function getLocation(){
+    navigator.geolocation.getCurrentPosition(pos=>{
+        const lat=pos.coords.latitude;
+        const lon=pos.coords.longitude;
+        getWeather(`${lat},${lon}`);
+    });
+}
+</script>
+
+</body>
+</html>
